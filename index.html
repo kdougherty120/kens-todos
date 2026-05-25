@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ken's Weekly To-Dos</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #1a1a1a;
+      color: #e8e8e8;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 24px;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    .logo {
+      background: #FF6B00;
+      color: #fff;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 6px;
+      padding: 8px 24px;
+      border-radius: 4px;
+      display: inline-block;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 28px;
+      font-weight: 600;
+      color: #fff;
+      letter-spacing: 1px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: #555;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 6px;
+    }
+    .list {
+      width: 100%;
+      max-width: 560px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .list a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #252525;
+      border: 1px solid rgba(255,107,0,0.25);
+      border-radius: 8px;
+      padding: 16px 22px;
+      text-decoration: none;
+      color: #e8e8e8;
+      font-size: 16px;
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .list a:hover {
+      border-color: #FF6B00;
+      background: #2d2d2d;
+      box-shadow: 0 0 18px rgba(255,107,0,0.15);
+    }
+    .list a .arrow {
+      color: #FF6B00;
+      font-size: 18px;
+    }
+    .empty {
+      color: #444;
+      font-size: 15px;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">FORWARDEDGE</div>
+    <h1>Ken's Weekly To-Dos</h1>
+    <p class="subtitle">Updated every Sunday</p>
+  </header>
+
+  <div class="list">
+    <a href="Kens_Daily_ToDos_May25-31.html">
+      Week of May 25–31, 2026
+      <span class="arrow">→</span>
+    </a>
+  </div>
+</body>
+</html>

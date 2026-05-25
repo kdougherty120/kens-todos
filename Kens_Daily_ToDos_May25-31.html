@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Ken's Daily To-Do's — May 25–30, 2026</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #eef2f7;
+      padding: 30px 20px;
+      font-size: 16px;
+    }
+
+    /* ── SCREEN NAV ── */
+    .screen-nav {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .screen-nav button {
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 10px 22px;
+      border-radius: 20px;
+      border: 2px solid #1a3a5c;
+      background: white;
+      color: #1a3a5c;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .screen-nav button:hover,
+    .screen-nav button.active {
+      background: #1a3a5c;
+      color: white;
+    }
+    .screen-nav button.today-btn {
+      border-color: #2563eb;
+      color: #2563eb;
+    }
+    .screen-nav button.today-btn:hover,
+    .screen-nav button.today-btn.active {
+      background: #2563eb;
+      color: white;
+    }
+
+    /* ── PAGE ── */
+    .day-page {
+      background: white;
+      width: 960px;
+      margin: 0 auto 30px;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+      overflow: hidden;
+      display: none; /* hidden by default; JS shows current */
+    }
+    .day-page.visible { display: block; }
+
+    /* ── PAGE HEADER ── */
+    .page-header {
+      background: #1a3a5c;
+      color: white;
+      padding: 22px 32px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+    .day-page.today .page-header { background: #1d4ed8; }
+
+    .ph-left h1 {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+    .ph-left .subtitle {
+      font-size: 15px;
+      opacity: 0.75;
+      margin-top: 4px;
+      font-weight: 400;
+    }
+    .ph-right {
+      text-align: right;
+      font-size: 14px;
+      opacity: 0.8;
+      line-height: 1.7;
+    }
+    .ph-right strong { font-size: 16px; opacity: 1; }
+
+    /* ── TODAY BADGE ── */
+    .today-badge {
+      display: inline-block;
+      background: #facc15;
+      color: #1e3a5f;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 12px;
+      margin-left: 10px;
+      letter-spacing: 0.5px;
+      vertical-align: middle;
+    }
+
+    /* ── LEGEND BAR ── */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 11px 36px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 13px;
+      color: #64748b;
+    }
+    .legend-bar strong { color: #1a3a5c; margin-right: 4px; }
+    .leg { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .d-done    { background: #22c55e; }
+    .d-no      { background: #ef4444; }
+    .d-resched { background: #f59e0b; }
+
+    /* ── TASK TABLE ── */
+    .task-table {
+      width: 100%;
+      border-collapse: collapse;
+      padding: 0 32px;
+      display: block;
+    }
+
+    .task-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      padding: 16px 36px 8px;
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      padding: 0 36px;
+      border-bottom: 1px solid #f1f5f9;
+      min-height: 58px;
+      gap: 16px;
+    }
+    .task-row:hover { background: #fafcff; }
+
+    .row-num {
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+      width: 22px;
+      flex-shrink: 0;
+      text-align: right;
+    }
+
+    .bullet-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #1a3a5c;
+      flex-shrink: 0;
+    }
+    .day-page.today .bullet-dot { background: #2563eb; }
+
+    .task-text {
+      flex: 1;
+      font-size: 17px;
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      border: none;
+      border-bottom: 1.5px solid #e2e8f0;
+      background: transparent;
+      outline: none;
+      padding: 8px 4px;
+      min-width: 0;
+      transition: border-color 0.15s;
+    }
+    .task-text:focus { border-bottom-color: #2563eb; }
+    .task-text::placeholder { color: #d1d5db; font-style: italic; font-size: 16px; }
+
+    /* ── STATUS CHECKBOXES ── */
+    .status-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .status-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .status-wrap input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      border: 2px solid #e2e8f0;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .status-wrap.done  input:checked { background: #22c55e; border-color: #22c55e; }
+    .status-wrap.no    input:checked { background: #ef4444; border-color: #ef4444; }
+    .status-wrap.resched input:checked { background: #f59e0b; border-color: #f59e0b; }
+    .status-wrap input:checked::after {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 15px;
+      font-weight: 900;
+      color: white;
+    }
+    .status-wrap.done    input:checked::after { content: '✓'; }
+    .status-wrap.no      input:checked::after { content: '✕'; top: 48%; }
+    .status-wrap.resched input:checked::after { content: '↺'; font-size: 16px; }
+    .status-wrap span {
+      font-size: 10px;
+      color: #94a3b8;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+
+    /* ── NOTES AREA ── */
+    .notes-area {
+      padding: 18px 36px 24px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .notes-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 10px;
+    }
+    .notes-input {
+      width: 100%;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      color: #334155;
+      padding: 12px 14px;
+      resize: none;
+      outline: none;
+      background: #f8fafc;
+      line-height: 1.6;
+      height: 80px;
+    }
+    .notes-input:focus { border-color: #2563eb; background: white; }
+
+    /* ── PAGE FOOTER ── */
+    .page-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 32px;
+      background: #f8fafc;
+      border-top: 2px solid #e2e8f0;
+    }
+    .pf-left { font-size: 11px; color: #94a3b8; }
+    .pf-brand { font-size: 12px; font-weight: 700; color: #1a3a5c; letter-spacing: 1px; }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; padding: 0; }
+      .screen-nav { display: none; }
+      .day-page {
+        display: block !important;
+        box-shadow: none;
+        border-radius: 0;
+        width: 100%;
+        page-break-after: always;
+        margin: 0;
+      }
+      .day-page:last-child { page-break-after: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- SCREEN NAV -->
+<div class="screen-nav" id="nav"></div>
+
+<!-- PAGES GENERATED BY JS -->
+<div id="pages-container"></div>
+
+<script>
+const DAYS = [
+  { id: 'mon', label: 'Mon', name: 'Monday',    date: 'May 25, 2026', today: true  },
+  { id: 'tue', label: 'Tue', name: 'Tuesday',   date: 'May 26, 2026', today: false },
+  { id: 'wed', label: 'Wed', name: 'Wednesday', date: 'May 27, 2026', today: false },
+  { id: 'thu', label: 'Thu', name: 'Thursday',  date: 'May 28, 2026', today: false },
+  { id: 'fri', label: 'Fri', name: 'Friday',    date: 'May 29, 2026', today: false },
+  { id: 'sat', label: 'Sat', name: 'Saturday',  date: 'May 30, 2026', today: false },
+];
+
+const TASK_COUNT = 12;
+const STORAGE_KEY = 'kens_todos_may25_v2';
+
+function buildPages() {
+  const container = document.getElementById('pages-container');
+  const nav = document.getElementById('nav');
+
+  DAYS.forEach((day, di) => {
+    // Nav button
+    const btn = document.createElement('button');
+    btn.textContent = day.label + ' ' + day.date.split(' ')[1].replace(',','');
+    btn.dataset.dayId = day.id;
+    if (day.today) btn.classList.add('today-btn');
+    btn.onclick = () => showDay(day.id);
+    nav.appendChild(btn);
+
+    // Page
+    const page = document.createElement('div');
+    page.className = 'day-page' + (day.today ? ' today' : '');
+    page.id = 'page-' + day.id;
+
+    const todayBadge = day.today ? '<span class="today-badge">★ TODAY</span>' : '';
+
+    page.innerHTML = `
+      <div class="page-header">
+        <div class="ph-left">
+          <h1>${day.name} ${todayBadge}</h1>
+          <div class="subtitle">${day.date} &nbsp;·&nbsp; Ken's Daily To-Do's</div>
+        </div>
+        <div class="ph-right">
+          <strong>Ken Dougherty</strong><br/>
+          ForwardEdge Advisory &amp; Capital<br/>
+          Week of May 25–30, 2026
+        </div>
+      </div>
+      <div class="legend-bar">
+        <strong>STATUS:</strong>
+        <div class="leg"><span class="dot d-done"></span> Done</div>
+        <div class="leg"><span class="dot d-no"></span> Not Done</div>
+        <div class="leg"><span class="dot d-resched"></span> Reschedule</div>
+      </div>
+      <div class="task-section-label">Tasks</div>
+      <div class="task-rows" id="rows-${day.id}"></div>
+      <div class="notes-area">
+        <div class="notes-label">Notes / Follow-ups</div>
+        <textarea class="notes-input" id="notes-${day.id}" placeholder="Anything to carry forward, follow up on, or remember…"></textarea>
+      </div>
+      <div class="page-footer">
+        <div class="pf-left">Generated Mon May 25, 2026 &nbsp;·&nbsp; Next week auto-drops Sun Jun 1 @ 9AM</div>
+        <div class="pf-brand">FORWARDEDGE</div>
+      </div>
+    `;
+
+    container.appendChild(page);
+
+    // Build task rows
+    const rowsContainer = document.getElementById('rows-' + day.id);
+    for (let i = 0; i < TASK_COUNT; i++) {
+      const row = document.createElement('div');
+      row.className = 'task-row';
+      row.innerHTML = `
+        <span class="row-num">${i + 1}</span>
+        <span class="bullet-dot"></span>
+        <input class="task-text" type="text" placeholder="Add task…"
+          data-day="${day.id}" data-idx="${i}" />
+        <div class="status-group">
+          <div class="status-wrap done">
+            <input type="checkbox" data-day="${day.id}" data-idx="${i}" data-type="done" onchange="onlyOne(this)"/>
+            <span>Done</span>
+          </div>
+          <div class="status-wrap no">
+            <input type="checkbox" data-day="${day.id}" data-idx="${i}" data-type="no" onchange="onlyOne(this)"/>
+            <span>No</span>
+          </div>
+          <div class="status-wrap resched">
+            <input type="checkbox" data-day="${day.id}" data-idx="${i}" data-type="resched" onchange="onlyOne(this)"/>
+            <span>Reschedule</span>
+          </div>
+        </div>
+      `;
+      rowsContainer.appendChild(row);
+    }
+  });
+}
+
+function onlyOne(cb) {
+  const { day, idx } = cb.dataset;
+  document.querySelectorAll(`input[type="checkbox"][data-day="${day}"][data-idx="${idx}"]`)
+    .forEach(b => { if (b !== cb) b.checked = false; });
+  saveAll();
+}
+
+function showDay(dayId) {
+  document.querySelectorAll('.day-page').forEach(p => p.classList.remove('visible'));
+  document.querySelectorAll('.screen-nav button').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + dayId).classList.add('visible');
+  document.querySelector(`[data-day-id="${dayId}"]`).classList.add('active');
+}
+
+// Persistence
+function saveAll() {
+  const data = {};
+  document.querySelectorAll('.task-text').forEach(inp => {
+    data[`text_${inp.dataset.day}_${inp.dataset.idx}`] = inp.value;
+  });
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    data[`cb_${cb.dataset.day}_${cb.dataset.idx}_${cb.dataset.type}`] = cb.checked;
+  });
+  DAYS.forEach(day => {
+    const n = document.getElementById('notes-' + day.id);
+    if (n) data['notes_' + day.id] = n.value;
+  });
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadAll() {
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return;
+  const data = JSON.parse(raw);
+  document.querySelectorAll('.task-text').forEach(inp => {
+    const v = data[`text_${inp.dataset.day}_${inp.dataset.idx}`];
+    if (v !== undefined) inp.value = v;
+  });
+  document.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    const v = data[`cb_${cb.dataset.day}_${cb.dataset.idx}_${cb.dataset.type}`];
+    if (v !== undefined) cb.checked = v;
+  });
+  DAYS.forEach(day => {
+    const n = document.getElementById('notes-' + day.id);
+    if (n && data['notes_' + day.id] !== undefined) n.value = data['notes_' + day.id];
+  });
+}
+
+document.addEventListener('input', saveAll);
+
+// Init
+buildPages();
+loadAll();
+
+// Show today by default
+const todayDay = DAYS.find(d => d.today) || DAYS[0];
+showDay(todayDay.id);
+</script>
+</body>
+</html>
